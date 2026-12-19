@@ -40,8 +40,14 @@ void MAX31865Sensor::update() {
     }
   }
 
+  // Enable VBIAS, clear faults, and let the input filter settle
+  this->write_config_(0b11101110, 0b10000010);
+  if (this->settling_time_) {
+    delayMicroseconds(this->settling_time_);
+  }
+
+  // Run fault detection
   if (this->fault_detection_) {
-    // Run fault detection
     this->write_config_(0b11101110, 0b10000110);
     const uint32_t start_time = micros();
     uint8_t config;
@@ -60,10 +66,6 @@ void MAX31865Sensor::update() {
       }
     } while (config & 0b00001100);
     ESP_LOGV(TAG, "Fault detection completed in %" PRIu32 "μs.", fault_detect_time);
-  } else {
-    // Enable VBIAS and let the input filter settle before starting the 1-shot conversion
-    this->write_config_(0b10000000, 0b10000000);
-    delay(10);
   }
 
   // Start 1-shot conversion
@@ -91,16 +93,17 @@ void MAX31865Sensor::dump_config() {
   LOG_SENSOR("", "MAX31865", this);
   LOG_PIN("  CS Pin: ", this->cs_);
   LOG_UPDATE_INTERVAL(this);
-  ESP_LOGCONFIG(
-      TAG,
-      "  Reference Resistance: %.2fΩ\n"
-      "  RTD: %u-wire %.2fΩ\n"
-      "  Mains Filter: %s\n"
-      "  Fault Detection: %s",
-      reference_resistance_, rtd_wires_, rtd_nominal_resistance_,
-      (filter_ == FILTER_60HZ ? LOG_STR_LITERAL("60 Hz")
-                              : (filter_ == FILTER_50HZ ? LOG_STR_LITERAL("50 Hz") : LOG_STR_LITERAL("Unknown!"))),
-      YESNO(this->fault_detection_));
+  ESP_LOGCONFIG(TAG,
+                "  Reference Resistance: %.2fΩ\n"
+                "  RTD: %u-wire %.2fΩ\n"
+                "  Mains Filter: %s\n"
+                "  Settling Time: %" PRIu32 "μs\n"
+                "  Fault Detection: %s",
+                this->reference_resistance_, this->rtd_wires_, this->rtd_nominal_resistance_,
+                (this->filter_ == FILTER_60HZ
+                     ? LOG_STR_LITERAL("60Hz")
+                     : (this->filter_ == FILTER_50HZ ? LOG_STR_LITERAL("50Hz") : LOG_STR_LITERAL("Unknown!"))),
+                this->settling_time_, YESNO(this->fault_detection_));
 }
 
 void MAX31865Sensor::read_data_() {

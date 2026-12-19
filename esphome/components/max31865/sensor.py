@@ -10,6 +10,7 @@ from esphome.const import (
 from esphome.types import ConfigType
 
 CONF_FAULT_DETECTION = "fault_detection"
+CONF_SETTLING_TIME = "settling_time"
 
 CODEOWNERS = ["@DAVe3283"]
 DEPENDENCIES = ["spi"]
@@ -37,6 +38,9 @@ CONFIG_SCHEMA = (
             ),
             cv.Optional(CONF_RTD_WIRES, default=4): cv.int_range(min=2, max=4),
             cv.Optional(CONF_FAULT_DETECTION, default=True): cv.boolean,
+            cv.Optional(CONF_SETTLING_TIME, default="0us"): cv.time_period_range(
+                cv.positive_time_period_microseconds, min="0us", max="10ms"
+            ),
         }
     )
     .extend(cv.polling_component_schema("60s"))
@@ -52,3 +56,4 @@ async def to_code(config: ConfigType) -> None:
     cg.add(var.set_filter(config[CONF_MAINS_FILTER]))
     cg.add(var.set_num_rtd_wires(config[CONF_RTD_WIRES]))
     cg.add(var.set_fault_detection(config[CONF_FAULT_DETECTION]))
+    cg.add(var.set_settling_time(config[CONF_SETTLING_TIME]))

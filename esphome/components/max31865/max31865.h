@@ -32,6 +32,7 @@ class MAX31865Sensor final : public sensor::Sensor,
   void set_filter(MAX31865ConfigFilter filter) { filter_ = filter; }
   void set_num_rtd_wires(uint8_t rtd_wires) { rtd_wires_ = rtd_wires; }
   void set_fault_detection(bool fault_detection) { fault_detection_ = fault_detection; }
+  void set_settling_time(uint32_t settling_time) { settling_time_ = settling_time; }
   void setup() override;
   void dump_config() override;
 
@@ -43,9 +44,10 @@ class MAX31865Sensor final : public sensor::Sensor,
   MAX31865ConfigFilter filter_;
   uint8_t rtd_wires_;
   bool fault_detection_{true};
+  uint32_t settling_time_{0};
   uint8_t base_config_;
-  bool has_fault_ = false;
-  bool has_warn_ = false;
+  bool has_fault_{false};
+  bool has_warn_{false};
   void read_data_();
   void write_config_(uint8_t mask, uint8_t bits, uint8_t start_position = 0);
   void write_register_(uint8_t reg, uint8_t value);

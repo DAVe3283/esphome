@@ -38,8 +38,12 @@ CONFIG_SCHEMA = (
             ),
             cv.Optional(CONF_RTD_WIRES, default=4): cv.int_range(min=2, max=4),
             cv.Optional(CONF_FAULT_DETECTION, default=True): cv.boolean,
-            cv.Optional(CONF_SETTLING_TIME, default="0us"): cv.time_period_range(
-                cv.positive_time_period_microseconds, min="0us", max="10ms"
+            cv.Optional(CONF_SETTLING_TIME, default="0us"): cv.All(
+                cv.positive_time_period_microseconds,
+                cv.Range(
+                    min=cv.TimePeriod(microseconds=0),
+                    max=cv.TimePeriod(milliseconds=10),
+                ),
             ),
         }
     )
